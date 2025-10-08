@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login/Signup</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    
+    .auth-container {
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      width: 350px;
+      padding: 30px;
+    }
+    
+    h2 {
+      color: #333;
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #555;
+      font-weight: 500;
+    }
+    
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 16px;
+      transition: border 0.3s;
+    }
+    
+    input:focus, select:focus {
+      border-color: #4a90e2;
+      outline: none;
+    }
+    
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    
+    .primary-btn {
+      background-color: #4a90e2;
+      color: white;
+      margin-bottom: 15px;
+    }
+    
+    .primary-btn:hover {
+      background-color: #3a7bc8;
+    }
+    
+    .secondary-btn {
+      background-color: #f0f0f0;
+      color: #555;
+      margin-bottom: 10px;
+    }
+    
+    .secondary-btn:hover {
+      background-color: #e0e0e0;
+    }
+    
+    .guest-btn {
+      background-color: #28a745;
+      color: white;
+    }
+    
+    .guest-btn:hover {
+      background-color: #218838;
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    .error-message {
+      color: #dc3545;
+      font-size: 14px;
+      margin-top: 5px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <h2 id="form-title">Login</h2>
+    
+    <form id="auth-form">
+      <div id="name-field" class="form-group hidden">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="Enter your full name">
+        <div id="name-error" class="error-message"></div>
+      </div>
+      
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="Enter your email" required>
+        <div id="email-error" class="error-message"></div>
+      </div>
+      
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter your password" required>
+        <div id="password-error" class="error-message"></div>
+      </div>
+      
+      <div id="role-field" class="form-group hidden">
+        <label for="role">Role</label>
+        <select id="role" required>
+          <option value="" disabled selected>Select your role</option>
+          <option value="registered">Registered User</option>
+          <option value="blogger">Blogger</option>
+          <option value="nutritionist">Nutritionist</option>
+        </select>
+        <div id="role-error" class="error-message"></div>
+      </div>
+      
+      <button type="submit" id="submit-btn" class="primary-btn">Login</button>
+      <button type="button" id="toggle-btn" class="secondary-btn">Switch to Sign Up</button>
+      <button type="button" id="guest-btn" class="guest-btn">Continue as Guest</button>
+    </form>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // DOM Elements
+      const formTitle = document.getElementById('form-title');
+      const nameField = document.getElementById('name-field');
+      const roleField = document.getElementById('role-field');
+      const submitBtn = document.getElementById('submit-btn');
+      const toggleBtn = document.getElementById('toggle-btn');
+      const guestBtn = document.getElementById('guest-btn');
+      const authForm = document.getElementById('auth-form');
+      
+      // Input fields
+      const nameInput = document.getElementById('name');
+      const emailInput = document.getElementById('email');
+      const passwordInput = document.getElementById('password');
+      const roleSelect = document.getElementById('role');
+      
+      // Error messages
+      const errorMessages = {
+        name: document.getElementById('name-error'),
+        email: document.getElementById('email-error'),
+        password: document.getElementById('password-error'),
+        role: document.getElementById('role-error')
+      };
+      
+      let isLogin = true;
+      
+      // Toggle between login and signup
+      toggleBtn.addEventListener('click', () => {
+        isLogin = !isLogin;
+        
+        // Update UI
+        formTitle.textContent = isLogin ? 'Login' : 'Sign Up';
+        submitBtn.textContent = isLogin ? 'Login' : 'Sign Up';
+        toggleBtn.textContent = isLogin ? 'Switch to Sign Up' : 'Switch to Login';
+        
+        // Toggle fields
+        nameField.classList.toggle('hidden', isLogin);
+        roleField.classList.toggle('hidden', isLogin);
+        
+        // Clear errors
+        clearErrors();
+      });
+      
+      // Handle form submission
+      authForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearErrors();
+        
+        const name = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        const password = passwordInput.value.trim();
+        const role = roleSelect.value;
+        
+        // Validate inputs
+        if (!validateInputs(name, email, password, role)) {
+          return;
+        }
+        
+        try {
+          const url = isLogin 
+            ? 'http://localhost:3000/users/login' 
+            : 'http://localhost:3000/users/signup';
+            
+          const userData = isLogin
+            ? { email, password }
+            : { name, email, password, role };
+            
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(userData),
+            credentials: 'include' // Important for sessions
+          });
+          
+          const result = await response.json();
+          
+          if (!response.ok) {
+            showError(result.message || 'Something went wrong');
+            return;
+          }
+          
+          // Success - redirect to main page
+          alert(result.message);
+          window.location.href = '/main.html';
+        } catch (err) {
+          console.error('Error:', err);
+          showError('Network error. Please try again.');
+        }
+      });
+      
+      // Guest login
+      guestBtn.addEventListener('click', async () => {
+        try {
+          const response = await fetch('http://localhost:3000/users/guest-login', {
+            credentials: 'include'
+          });
+          const result = await response.json();
+          
+          if (!response.ok) {
+            showError(result.message || 'Guest login failed');
+            return;
+          }
+          
+          alert(result.message);
+          window.location.href = '/main.html';
+        } catch (err) {
+          console.error('Error:', err);
+          showError('Network error. Please try again.');
+        }
+      });
+      
+      // Helper functions
+      function validateInputs(name, email, password, role) {
+        let isValid = true;
+        
+        // Email validation
+        if (!email) {
+          errorMessages.email.textContent = 'Email is required';
+          errorMessages.email.style.display = 'block';
+          isValid = false;
+        } else if (!/^\S+@\S+\.\S+$/.test(email)) {
+          errorMessages.email.textContent = 'Invalid email format';
+          errorMessages.email.style.display = 'block';
+          isValid = false;
+        }
+        
+        // Password validation
+        if (!password) {
+          errorMessages.password.textContent = 'Password is required';
+          errorMessages.password.style.display = 'block';
+          isValid = false;
+        } else if (password.length < 6) {
+          errorMessages.password.textContent = 'Password must be at least 6 characters';
+          errorMessages.password.style.display = 'block';
+          isValid = false;
+        }
+        
+        // Signup specific validations
+        if (!isLogin) {
+          if (!name) {
+            errorMessages.name.textContent = 'Name is required';
+            errorMessages.name.style.display = 'block';
+            isValid = false;
+          }
+          
+          if (!role) {
+            errorMessages.role.textContent = 'Role is required';
+            errorMessages.role.style.display = 'block';
+            isValid = false;
+          }
+        }
+        
+        return isValid;
+      }
+      
+      function clearErrors() {
+        Object.values(errorMessages).forEach(el => {
+          el.style.display = 'none';
+          el.textContent = '';
+        });
+      }
+      
+      function showError(message) {
+        alert(message); // Simple alert for now
+      }
+    });
+  </script>
+</body>
+</html>

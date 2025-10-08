@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "name": "Guest User",
+    "email": "guest@site.com",
+    "password": "",
+    "role": "guest"
+  },
+  {
+    "id": 2,
+    "name": "Admin",
+    "email": "admin@site.com",
+    "password": "$2b$10$id96MIGOl61xnhov4.uMuOi6bfdh3CGsD.lxJow.QrKuchXYmxWMu",
+    "role": "admin"
+  },
+  {
+    "id": 3,
+    "name": "dishu",
+    "email": "dishu@nut.com",
+    "password": "$2b$10$1KST2zvjmBnBnUTVRlkeauu6/PiCMe1P8OLkeh6nrYX4GOjqFza0G",
+    "role": "nutritionist"
+  },
+  {
+    "id": 4,
+    "name": "dishu",
+    "email": "dishu@blog.com",
+    "password": "$2b$10$9iT93X28H3a5JRL2RPwh1uyExvGqrFIbkyNkwxmOHTHBaLFGswxwe",
+    "role": "blogger"
+  }
+]

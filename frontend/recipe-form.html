@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Add Recipe</title>
+  <style>
+body {
+  font-family: Arial, sans-serif;
+  background: #111;
+  color: #eee;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+h2 {
+  text-align: center;
+  color: orange;
+}
+
+#login-message {
+  text-align: center;
+  font-size: 18px;
+  color: #ff0000;
+  margin-bottom: 20px;
+}
+
+#recipe-form {
+  background: #222;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(255, 165, 0, 0.3);
+  width: 300px;
+  display: none; /* Hidden by default */
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  background: #333;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 4px;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+button {
+  margin-top: 15px;
+  padding: 10px;
+  width: 100%;
+  background-color: orange;
+  color: black;
+  font-weight: bold;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #ff7f00;
+}
+
+#login-message {
+  font-size: 18px;
+  color: #ff0000;
+}
+
+
+  </style>
+</head>
+<body>
+
+  
+  <!-- This will show when the user is a guest or not logged in -->
+  <div id="login-message"></div>
+
+  <!-- Recipe form hidden initially -->
+  <form id="recipe-form">
+    <h2>Add a New Recipe</h2>
+    <input type="text" id="title" placeholder="Recipe Title" required />
+    <input type="text" id="ingredients" placeholder="Ingredients (comma separated)" required />
+    <input type="text" id="category" placeholder="Category (e.g., Dessert, Main)" />
+    <textarea id="instructions" placeholder="Instructions" required></textarea>
+    <button type="submit">Add Recipe</button>
+  </form>
+
+  <script>
+    const API_URL = "http://localhost:3000/recipes";
+    const SESSION_URL = "http://localhost:3000/users/session";
+
+    async function getSession() {
+      try {
+        const res = await fetch(SESSION_URL);
+        if (!res.ok) throw new Error("Failed to fetch session");
+        return await res.json(); // session = { userId, username, role }
+      } catch (err) {
+        console.error("Session error:", err);
+        return null;
+      }
+    }
+
+    async function checkSessionAndDisplayForm() {
+      const session = await getSession();
+      
+      if (!session || !session.userId || session.role === "guest") {
+        document.getElementById("login-message").textContent = "Please log in to add a recipe.";
+        return;
+      }
+
+      // If the user is logged in and not a guest, display the form
+      document.getElementById("recipe-form").style.display = "block";
+    }
+
+    document.getElementById("recipe-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const session = await getSession();
+      if (!session || !session.userId || session.role === "guest") {
+        alert("Only logged-in users can add recipes.");
+        return;
+      }
+
+      const recipe = {
+        title: document.getElementById("title").value.trim(),
+        ingredients: document.getElementById("ingredients").value.split(',').map(i => i.trim()),
+        category: document.getElementById("category").value.trim(),
+        instructions: document.getElementById("instructions").value.trim(),
+        userId: session.userId
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(recipe)
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          alert(`Error: ${data.message}`);
+        } else {
+          alert("Recipe added successfully!");
+          e.target.reset();
+        }
+      } catch (err) {
+        console.error("Add recipe error:", err);
+        alert("Something went wrong.");
+      }
+    });
+
+    // Check session and display the form accordingly
+    checkSessionAndDisplayForm();
+  </script>
+</body>
+</html>

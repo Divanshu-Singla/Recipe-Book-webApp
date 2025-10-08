@@ -1,0 +1,24 @@
+[
+  {
+    "id": 1,
+    "recipeName": "veg pasta",
+    "calories": "300",
+    "protein": "20",
+    "carbs": "11",
+    "fat": "11",
+    "additionalInfo": "rich in carbs",
+    "date": "2025-04-16",
+    "userId": 3
+  },
+  {
+    "id": 2,
+    "recipeName": "rice",
+    "calories": "500",
+    "protein": "10",
+    "carbs": "25",
+    "fat": "20",
+    "additionalInfo": "Fat rich...",
+    "date": "2025-04-16",
+    "userId": 2
+  }
+]

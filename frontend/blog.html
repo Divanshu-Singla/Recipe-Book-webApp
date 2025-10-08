@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog Page</title>
+    <style>
+        body {
+            background-color: #111;
+            color: #ff8c00;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            width: 70%;
+            margin: auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #ff8c00;
+            margin-bottom: 20px;
+        }
+        .form-container {
+            background: #222;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(255, 140, 0, 0.3);
+            margin-bottom: 40px;
+        }
+        .form-container input, .form-container textarea {
+            width: 90%;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #333;
+            border: 1px solid #555;
+            border-radius: 5px;
+            color: white;
+            font-size: 16px;
+        }
+        .form-container button {
+            background: #ff8c00;
+            color: black;
+            padding: 12px;
+            font-weight: bold;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .form-container button:hover {
+            background: #e07b00;
+        }
+        .blog-posts {
+            margin-top: 20px;
+            width: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .blog-post {
+            background: #222;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(255, 140, 0, 0.3);
+            position: relative;
+        }
+        .blog-post .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: red;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 50%;
+            font-size: 16px;
+            cursor: pointer;
+            display: none;
+        }
+        .blog-post:hover .delete-btn {
+            display: inline-block;
+        }
+        .blog-title {
+            font-size: 24px;
+            color: #ff8c00;
+            text-align: left;
+        }
+        .blog-date {
+            font-size: 14px;
+            color: #ccc;
+            text-align: right;
+        }
+        .blog-content {
+            margin-top: 10px;
+            color: white;
+            font-size: 16px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Blog Page</h1>
+
+    <!-- Blog Form (Visible only for Bloggers) -->
+    <div id="form-container" class="form-container">
+        <input type="text" id="blog-title" placeholder="Blog Title" required>
+        <textarea id="blog-content" placeholder="Write your blog content..." required></textarea>
+        <button id="submit-btn">Post Blog</button>
+    </div>
+
+    <!-- Display Blogs -->
+    <div id="blog-posts" class="blog-posts">
+        <!-- Blog posts will be displayed here -->
+    </div>
+</div>
+
+<script>
+    const API_URL = "http://localhost:3000/blog"; // Adjust as needed
+    const SESSION_URL = "http://localhost:3000/users/session";  // Session URL
+
+    async function getSession() {
+        try {
+            const res = await fetch(SESSION_URL);
+            if (!res.ok) throw new Error("Failed to fetch session");
+            return await res.json(); // session = { userId, username, role }
+        } catch (err) {
+            console.error("Session error:", err);
+            return null;
+        }
+    }
+
+    async function fetchBlogs() {
+        const res = await fetch(API_URL);
+        const blogs = await res.json();
+        displayBlogs(blogs);
+    }
+
+    async function displayBlogs(blogs) {
+        const blogPostsContainer = document.getElementById("blog-posts");
+        blogPostsContainer.innerHTML = ""; // Clear previous posts
+
+        const session = await getSession();  // Wait for session to be fetched
+
+        for (const blog of blogs) {
+            const blogElement = document.createElement("div");
+            blogElement.classList.add("blog-post");
+            blogElement.innerHTML = `
+                <div class="blog-title">${blog.title}</div>
+                <div class="blog-date">${new Date(blog.date).toLocaleDateString()}</div>
+                <div class="blog-content">${blog.content}</div>
+                <button class="delete-btn" onclick="deleteBlog('${blog._id}')">X</button>
+            `;
+
+            // Show delete button if user is admin or the blog's creator
+            if (session && (session.role === "admin" || session.userId === blog.userId.toString())) {
+                blogElement.querySelector(".delete-btn").style.display = "inline-block";
+            }
+
+            blogPostsContainer.appendChild(blogElement);
+        }
+    }
+
+    async function deleteBlog(id) {
+        const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+        if (res.ok) {
+            fetchBlogs();
+        } else {
+            alert("Failed to delete blog");
+        }
+    }
+
+    document.getElementById("submit-btn").addEventListener("click", async () => {
+        const session = await getSession();
+        if (session && session.role === "blogger") {
+            const title = document.getElementById("blog-title").value;
+            const content = document.getElementById("blog-content").value;
+            const blogData = {
+                title,
+                content,
+                date: new Date().toISOString(),
+                userId: session.userId
+            };
+
+            const res = await fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(blogData)
+            });
+
+            if (res.ok) {
+                document.getElementById("blog-title").value = "";
+                document.getElementById("blog-content").value = "";
+                fetchBlogs();  // Refresh the blog posts
+            } else {
+                alert("Failed to post blog");
+            }
+        } else {
+            alert("Only bloggers can post blogs.");
+        }
+    });
+
+    // Initially fetch and display blogs
+    fetchBlogs();
+
+    // Hide form if user is not a blogger
+    getSession().then(session => {
+        if (!session || session.role !== "blogger") {
+            document.getElementById("form-container").style.display = "none";
+        }
+    });
+</script>
+
+</body>
+</html>

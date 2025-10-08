@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Nutrition Review Page</title>
+  <style>
+    body {
+      background-color: #111;
+      color: #ff8c00;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    .container {
+      width: 70%;
+      margin: auto;
+    }
+    h1 {
+      color: #ff8c00;
+      margin-bottom: 20px;
+    }
+    .form-container {
+      background: #222;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(255, 140, 0, 0.3);
+      margin-bottom: 40px;
+    }
+    .form-container input, .form-container textarea {
+      width: 90%;
+      padding: 10px;
+      margin: 10px auto;
+      display: block;
+      border: 1px solid #555;
+      background: #333;
+      border-radius: 5px;
+      font-size: 16px;
+      color: white;
+    }
+    .form-container button {
+      background: #ff8c00;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .nutrition-cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+    .nutrition-card {
+      background: #222;
+      color: white;
+      width: 300px;
+      padding: 20px;
+      border-radius: 8px;
+      position: relative;
+      box-shadow: 0 0 10px rgba(255, 140, 0, 0.3);
+      text-align: left;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #555;
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+    }
+    .card-header .title {
+      font-size: 20px;
+      color: #ff8c00;
+    }
+    .card-header .date {
+      font-size: 14px;
+      color: #ccc;
+    }
+    .card-content p {
+      margin: 5px 0;
+    }
+    .delete-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: red;
+      color: white;
+      border: none;
+      padding: 5px 8px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: none;
+    }
+    .nutrition-card:hover .delete-btn {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Nutrition Review Page</h1>
+  
+  <!-- Nutrition Review Form (Visible only to Nutritionist Users) -->
+  <div id="form-container" class="form-container">
+    <input type="text" id="recipeName" placeholder="Recipe Name" required>
+    <input type="number" id="calories" placeholder="Calories" required>
+    <input type="number" id="protein" placeholder="Protein (e.g., 30g)" required>
+    <input type="number" id="carbs" placeholder="Carbs (e.g., 20g)" required>
+    <input type="number" id="fat" placeholder="Fat (e.g., 15g)" required>
+    <textarea id="additionalInfo" placeholder="Additional Information (optional)"></textarea>
+    <button id="submit-review">Submit Nutrition Review</button>
+  </div>
+  
+  <!-- Nutrition Review Cards Container -->
+  <div id="cards-container" class="nutrition-cards">
+    <!-- Cards will be appended here -->
+  </div>
+</div>
+
+<script>
+  const API_URL = "http://localhost:3000/nutrition"; // Adjust as needed
+  const SESSION_URL = "http://localhost:3000/users/session";
+
+  async function getSession() {
+    try {
+      const res = await fetch(SESSION_URL);
+      if (!res.ok) throw new Error("Failed to fetch session");
+      return await res.json(); // session = { userId, role, ... }
+    } catch (err) {
+      console.error("Session error:", err);
+      return null;
+    }
+  }
+
+  // Fetch Nutrition Reviews
+  async function fetchNutritionReviews() {
+    try {
+      const res = await fetch(API_URL);
+      const reviews = await res.json();
+      displayNutritionReviews(reviews);
+    } catch (err) {
+      console.error("Error fetching nutrition reviews:", err);
+    }
+  }
+
+  // Display Nutrition Review Cards
+  async function displayNutritionReviews(reviews) {
+    const container = document.getElementById("cards-container");
+    container.innerHTML = "";
+    const session = await getSession();
+    
+    reviews.forEach(review => {
+      const card = document.createElement("div");
+      card.className = "nutrition-card";
+      card.innerHTML = `
+        <div class="card-header">
+          <div class="title">${review.recipeName}</div>
+          <div class="date">${new Date(review.date).toLocaleDateString()}</div>
+        </div>
+        <div class="card-content">
+          <p><strong>Calories:</strong> ${review.calories}kcal</p>
+          <p><strong>Protein:</strong> ${review.protein}g</p>
+          <p><strong>Carbs:</strong> ${review.carbs}g</p>
+          <p><strong>Fat:</strong> ${review.fat}g</p>
+          ${review.additionalInfo ? `<p><strong>Info:</strong> ${review.additionalInfo}</p>` : ""}
+        </div>
+        <button class="delete-btn" onclick="deleteNutritionReview('${review._id}')">X</button>
+      `;
+
+      // The delete button should be visible only if the current user is admin or the creator.
+      // (The backend will enforce authorization, but we can also hide it on the frontend.)
+      if (!session || (session.role !== "admin" && session.userId !== review.userId)) {
+        card.querySelector(".delete-btn").style.display = "none";
+      }
+      
+      container.appendChild(card);
+    });
+  }
+
+  // Delete Nutrition Review
+  async function deleteNutritionReview(id) {
+    try {
+      const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        fetchNutritionReviews();
+      } else {
+        const data = await res.json();
+        alert(data.message);
+      }
+    } catch (err) {
+      console.error("Error deleting nutrition review:", err);
+    }
+  }
+
+  // Submit Nutrition Review
+  document.getElementById("submit-review").addEventListener("click", async () => {
+    const session = await getSession();
+    // Only nutritionist users can create the review
+    if (!session || session.role !== "nutritionist") {
+      alert("Only nutritionists can post nutrition reviews.");
+      return;
+    }
+    
+    const recipeName = document.getElementById("recipeName").value.trim();
+    const calories = document.getElementById("calories").value.trim();
+    const protein = document.getElementById("protein").value.trim();
+    const carbs = document.getElementById("carbs").value.trim();
+    const fat = document.getElementById("fat").value.trim();
+    const additionalInfo = document.getElementById("additionalInfo").value.trim();
+    
+    if (!recipeName || !calories || !protein || !carbs || !fat) {
+      alert("Please fill in all required fields.");
+      return;
+    }
+    
+    const reviewData = {
+      recipeName,
+      calories,
+      protein,
+      carbs,
+      fat,
+      additionalInfo,
+      date: new Date().toISOString().split('T')[0],
+      userId: session.userId
+    };
+    
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(reviewData)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        // Clear form values
+        document.getElementById("recipeName").value = "";
+        document.getElementById("calories").value = "";
+        document.getElementById("protein").value = "";
+        document.getElementById("carbs").value = "";
+        document.getElementById("fat").value = "";
+        document.getElementById("additionalInfo").value = "";
+        fetchNutritionReviews();
+      } else {
+        alert("Failed to post nutrition review: " + data.message);
+      }
+    } catch (err) {
+      console.error("Error posting nutrition review:", err);
+      alert("Something went wrong.");
+    }
+  });
+
+  // Initialize page: hide the form if not nutritionist and load reviews
+  async function initPage() {
+    const session = await getSession();
+    if (!session || session.role !== "nutritionist") {
+      document.getElementById("form-container").style.display = "none";
+    }
+    fetchNutritionReviews();
+  }
+
+  initPage();
+</script>
+
+</body>
+</html>

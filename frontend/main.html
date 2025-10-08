@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Recipe Book App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #000; /* Dark background */
+            color: #FFA500; /* Orange text */
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+        header {
+            background-color: #000; /* Dark background */
+            padding: 20px;
+            color: #FFA500;
+            box-shadow: 0 4px 6px rgba(255, 165, 0, 0.3);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+        }
+        table {
+            width: 80%;
+            margin: 40px auto;
+            border-collapse: collapse;
+            background-color: #222;
+            border-radius: 10px;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border: 1px solid #444;
+            color: white;
+        }
+        th {
+            background-color: #FFA500;
+            color: black;
+            font-size: 1.2rem;
+        }
+        td {
+            background-color: #333;
+        }
+        .button {
+            background-color: #FFA500;
+            color: black;
+            border: none;
+            padding: 12px 20px;
+            text-align: center;
+            cursor: pointer;
+            text-decoration: none;
+            border-radius: 5px;
+            display: inline-block;
+            transition: 0.3s;
+        }
+        .button:hover {
+            background-color: #FF8C00;
+        }
+        .table-container {
+            max-width: 1200px;
+            margin: auto;
+        }
+        .description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Recipe Book App</h1>
+    </header>
+
+    <div class="table-container">
+        <table>
+            <tr>
+                <th>Description</th>
+                <th>Action</th>
+            </tr>
+
+            <tr>
+                <td class="description">
+                    1. Login and Sign-up for Users <br>
+                    The login and sign-up system provides secure access to personalized features like saving favorite recipes, updating profiles, and managing account settings, making it easy for users to get started and interact with the community.
+                </td>
+                <td>
+                    <a href="index.html" class="button">Sign-up</a>
+                </td>
+            </tr>
+
+            <tr>
+
+                <td class="description">
+                    2. User Log - Change Password and Delete User<br>
+                    Users can manage their profiles, change their passwords for security, and delete their accounts if needed. This ensures control over privacy and account management.
+                <td>
+                    <a href="log.html" class="button">Users log</a>
+                </td>
+
+            <tr>
+                <td class="description">
+                    3. Recipe Book Manager - Filter, Edit, and Delete Recipes<br>
+                    The Recipe Book Manager lets users edit, and delete recipes, while filtering helps them easily find and organize their favorite dishes.
+
+
+                </td>
+                <td>
+                    <a href="recipes.html" class="button">Explore Recipes</a>
+                </td>
+            </tr>
+           
+            <tr>
+                <td class="description">
+                    4. Recipe Form Page - Post Recipes<br>
+                    Users can post recipes, ingredients that are required to make the recipe, steps to make the dish, helping them share hte recipes in clean and user friendly way.
+                </td>
+                <td>
+                    <a href="recipe-form.html" class="button">Post Recipes</a>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="description">
+                    5. Review Page - Post, Filter, and Delete Reviews<br>
+                    Users can post reviews, filter by ratings or ingredients, and delete reviews when needed, helping them share feedback and maintain an up-to-date profile.
+                </td>
+                <td>
+                    <a href="reviews.html" class="button">View Reviews</a>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="description">
+                    6. Blog Page - Post, View, and Delete Reviews<br>
+                    Bloggers can post the blog regarding some ingredients or recipe, they may share stories regarding the cooking world, and delete blogs, making the site more user engaging.
+                </td>
+                <td>
+                    <a href="blog.html" class="button">Be a Blogger</a>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="description">
+                    7. Nutritionist's Advice Page - Post, Filter, and Delete Reviews<br>
+                    Nutritionist can post reviews regarding the nutrific values of recipes including calories, protien, and carbs and delete reviews when needed, helping others to know expert Advice.
+                </td>
+                <td>
+                    <a href="nutritionReviews.html" class="button">Nutrific Advice</a>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+</body>
+</html>

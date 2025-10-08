@@ -1,0 +1,44 @@
+[
+  {
+    "id": 4,
+    "title": "veg pasta",
+    "ingredients": [
+      "pasta veggies salt and pepper"
+    ],
+    "category": "italian",
+    "instructions": "boil, drain and mix with sauce",
+    "createdBy": 2
+  },
+  {
+    "id": 5,
+    "title": "Rice",
+    "ingredients": [
+      "rice water and salt"
+    ],
+    "category": "indian",
+    "instructions": "Boil water add salt and add ricwe",
+    "createdBy": 2
+  },
+  {
+    "id": 6,
+    "title": "rajma",
+    "ingredients": [
+      "beans"
+    ],
+    "category": "veg",
+    "instructions": "boil and cook",
+    "createdBy": 2
+  },
+  {
+    "id": 7,
+    "title": "maggie",
+    "ingredients": [
+      "noodles",
+      "water",
+      "tastemaker"
+    ],
+    "category": "instant",
+    "instructions": "boil water, add noodles, and tastemaker",
+    "createdBy": 2
+  }
+]

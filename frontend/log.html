@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>User Management</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #000;
+      color: #FFA500;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: auto;
+      padding: 20px;
+      background-color: #1e1e1e;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(255, 165, 0, 0.3);
+    }
+
+    h2 {
+      color: #FFA500;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background: #222;
+      padding: 12px;
+      border-radius: 6px;
+      margin: 8px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+      transition: 0.3s;
+    }
+
+    li:hover {
+      background: #333;
+    }
+
+    .delete-btn {
+      color: #FF4500;
+      cursor: pointer;
+      font-weight: bold;
+      padding: 5px 10px;
+      border-radius: 5px;
+      background: #ff450033;
+      transition: 0.3s;
+    }
+
+    .delete-btn:hover {
+      background: #FF4500;
+      color: white;
+    }
+
+    button {
+      background-color: orange;
+      color: black;
+      border: none;
+      padding: 8px 12px;
+      margin-right: 10px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    button:hover {
+      background-color: #ff8c00;
+    }
+
+    .denied {
+      font-size: 1.5rem;
+      color: red;
+      margin-top: 50px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="adminPanel" style="display: none;">
+    <h2>User List</h2>
+    <ul id="userList"></ul>
+  </div>
+
+  <div class="denied" id="accessDenied" style="display: none;">
+    🚫 Access Denied. Only Admin can view this page.
+  </div>
+
+  <script>
+    async function checkSessionAndLoadUsers() {
+      try {
+        const session = await fetch("http://localhost:3000/users/session").then(res => res.json());
+
+        if (session.role === "admin") {
+          document.getElementById("adminPanel").style.display = "block";
+          fetchUsers();
+        } else {
+          document.getElementById("accessDenied").style.display = "block";
+        }
+      } catch (err) {
+        console.error("Error checking session:", err);
+        document.getElementById("accessDenied").style.display = "block";
+      }
+    }
+
+    function fetchUsers() {
+      fetch("http://localhost:3000/users")
+        .then(response => response.json())
+        .then(users => {
+          let userList = document.getElementById("userList");
+          userList.innerHTML = "";
+
+          users.forEach(user => {
+            let li = document.createElement("li");
+            li.innerHTML = `${user._doc.name} - ${user._doc.email} 
+              <div>
+               <button class="edit-btn" onclick="editPassword('${user._doc._id}')">Edit Password</button>
+              <span class="delete-btn" onclick="deleteUser('${user._doc._id}')">🗑️</span>
+              </div>`;
+            userList.appendChild(li);
+          });
+        })
+        .catch(error => {
+          console.error("Error fetching users:", error);
+          alert("Error loading user data.");
+        });
+    }
+
+    async function editPassword(userId) {
+      let newPassword = prompt("Enter new password:");
+      if (!newPassword) return;
+
+      try {
+        let response = await fetch(`http://localhost:3000/users/${userId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: newPassword }),
+        });
+
+        let data = await response.json();
+        alert(data.message);
+        fetchUsers();
+      } catch (error) {
+        console.error("Error updating password:", error);
+      }
+    }
+
+    function deleteUser(userId) {
+      fetch(`http://localhost:3000/users/${userId}`, { method: "DELETE" })
+        .then(response => response.json())
+        .then(data => {
+          alert(data.message);
+          fetchUsers();
+        })
+        .catch(error => console.error("Error deleting user:", error));
+    }
+
+    document.addEventListener("DOMContentLoaded", checkSessionAndLoadUsers);
+  </script>
+</body>
+</html>
